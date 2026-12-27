@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Reefer fuel inspection V6.3.2</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f1f5f9;font:17px system-ui;padding: max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));}main{max-width:600px;margin:auto}h1{text-align:center;font-size:25px;margin:8px 0}small,.muted{color:#aabbd0}section{background:#152438;border-radius:15px;padding:15px;margin:14px 0}h2{font-size:19px;margin:0 0 12px} .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats div{background:#152438;border-radius:12px;padding:12px 2px;font-size:12px;font-weight:bold}.stats strong{display:block;font-size:34px}.blue{color:#38bdf8}.green{color:#4ade80}.yellow{color:#facc15}input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #53647b;min-height:46px}input,select{background:#0b1220;color:white;width:100%;margin:5px 0 10px}button{background:#263a52;color:white;font-weight:650;cursor:pointer}button.primary{background:#166534;border-color:#4ade80;width:100%}button.danger{color:#fca5a5}button:disabled{opacity:.45}label{display:block;margin:7px 0}input[type=checkbox]{width:23px;height:23px;min-height:0;vertical-align:middle;margin:0 8px 0 0} .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}article{border-top:1px solid #43536a;padding:12px 0}article button{font-size:14px;min-height:40px;padding:7px 12px}#status{min-height:24px}#searchResult{white-space:pre-line;line-height:1.5}#notice{color:#facc15}a{color:#7dd3fc} .checks{background:#101e30;border-radius:12px;padding:8px 12px;margin:12px 0}.checks label{display:flex;align-items:center;min-height:54px;gap:10px;font-weight:600}.checks input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#4ade80}.checks p{font-size:14px;margin:4px 0 10px}.stats strong{font-size:clamp(30px,7vw,46px)}#trailer{font-size:22px;letter-spacing:2px}button.primary{min-height:56px} @media(min-width:800px){main{max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}main>h1,main>p,main>.stats{grid-column:1/-1}main>section{margin:10px 0}.stats strong{font-size:48px}}.gps-panel{background:#101e30;border:1px solid #43536a;border-radius:10px;padding:12px;margin:12px 0;font-size:14px;line-height:1.5}.gps-panel p{margin:4px 0}.gps-panel button{width:100%;margin-top:8px}.gps-detail{font-size:14px;line-height:1.5;margin:6px 0 12px;overflow-wrap:anywhere}.gps-detail a{display:inline-block;padding:8px 0;font-weight:650}.gps-detail small{display:block}#searchLocation:empty{display:none}#endShiftPanel{grid-column:1/-1;border:1px solid #53647b}#endShiftSummary{white-space:pre-line;line-height:1.55;font-size:15px}#endShiftPanel .row{margin-top:10px}#endShiftPanel [role=status],#emailStatus,#archiveEmailStatus{color:#aabbd0;line-height:1.45;font-size:14px}#emailReport{width:100%;margin-top:10px}#archiveEmail{margin-top:8px}#endShiftPanel[hidden]{display:none}#searchControls{display:flex;gap:8px;align-items:stretch}#searchControls input{flex:1;min-width:0;margin:0;font-size:24px;letter-spacing:2px}#voiceSearch{flex:none;min-width:100px;padding:10px;font-size:15px;color:#fff;background:#166534;border-color:#4ade80}#voiceSearch.listening{background:#9a3412;border-color:#fb923c}#voiceStatus{font-size:14px;line-height:1.4;margin:8px 0;color:#aabbd0}#useSearch[hidden]{display:none}#searchResult{margin:8px 0}#voiceTranscript{font-size:14px;color:#7dd3fc;line-height:1.4;overflow-wrap:anywhere;margin:4px 0 10px}#voiceTranscript:empty,#voiceCandidates:empty{display:none}#voiceCandidates{background:#101e30;padding:10px;border-radius:9px;margin:8px 0}#voiceCandidates .row button{font-size:20px;letter-spacing:2px}#voiceOptions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}#keyboardDictation{font-size:14px;min-height:40px;padding:8px 10px}#voiceOptions label{font-size:14px;color:#aabbd0}</style></head><body><main><h1>REEFER FUEL INSPECTION</h1><p class="muted" style="text-align:center">V6.3.2 · Enhanced voice, GPS & email</p><p id="notice" role="alert"></p><p id="shift"></p><p><button id="newShift" class="primary">START NEW SHIFT</button></p><section id="endShiftPanel" hidden aria-labelledby="endShiftTitle"><h2 id="endShiftTitle">End of shift report</h2><div id="endShiftSummary"></div><p class="muted">Would you like to email the CSV report before starting a new shift? It includes trailer inspection records and GPS coordinates. Choose Mail and verify the recipient before sending.</p><button id="endEmail" class="primary">EMAIL CSV REPORT</button><p id="endEmailStatus" role="status" aria-live="polite"></p><div class="row"><button id="finishShift">START NEW SHIFT</button><button id="keepShift">KEEP CURRENT SHIFT</button></div><small>The current shift stays saved until you confirm starting a new one.</small></section><div class="stats"><div class="blue">CHECKED<strong id="checked">0</strong></div><div class="green">FUELED<strong id="fueled">0</strong></div><div class="yellow">CARD USE<strong id="cards">0</strong></div></div><section><h2>Search trailer</h2><div id="searchControls"><input id="search" inputmode="numeric" placeholder="4 digits" aria-label="Search four-digit trailer number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="voiceSearch" aria-label="Voice search">🎙 Voice</button></div><p id="voiceStatus" role="status" aria-live="polite">Type four digits, or tap Voice and say digits or number pairs.</p><div id="voiceTranscript" aria-live="polite"></div><div id="voiceCandidates"></div><div id="voiceOptions"><button type="button" id="keyboardDictation">Keyboard dictation</button><label><input type="checkbox" id="voiceReadback">Read number aloud (optional)</label></div><div id="searchResult" aria-live="polite"></div><div id="searchLocation"></div><div class="row"><button id="useSearch" hidden>Use this trailer</button><button id="clearSearch">Clear search</button></div></section><section><h2 id="formTitle">Record inspection</h2><form id="entry"><label>Trailer number<input id="trailer" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required autocomplete="off"></label><div id="duplicate" class="yellow"></div><div class="checks"><label><input type="checkbox" checked disabled>Reefer inspected - Fuel OK</label><label class="green"><input type="checkbox" id="fuel">Diesel fuel added</label><label class="yellow"><input type="checkbox" id="cardUsed">Bypass card used</label><p id="autoFuel" class="green" hidden>✓ Diesel fuel automatically marked as added.</p></div><div class="gps-panel"><strong>📍 Inspection location</strong><p id="gpsStatus" role="status" aria-live="polite">GPS is captured when you save a new inspection.</p><button type="button" id="skipGPS" hidden>SAVE WITHOUT GPS</button></div><button class="primary" id="save">SAVE TRAILER</button><button type="button" id="cancel" hidden>Cancel edit</button></form><p id="status" role="status"></p></section><section><h2>Fuel truck refilling</h2><div class="row"><button id="refStart">START REFILL</button><button id="refEnd">END REFILL</button></div><div id="refLog"></div><h2 style="margin-top:18px">Diesel dispensed this shift</h2><label>Total gallons delivered to reefers<input id="gallons" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter gallons"></label><button id="saveGallons" class="primary">SAVE GALLONS</button><p id="fuelStatus" role="status"></p></section><section><h2>Current shift history</h2><div id="history"></div></section><section><h2>Shift reports</h2><div class="row"><button id="export">Export CSV</button><button id="copy">Copy summary</button></div><button id="emailReport" class="primary">EMAIL SHIFT REPORT</button><p id="emailStatus" role="status" aria-live="polite"></p><label>Previous shifts<select id="archive"></select></label><div id="archiveSummary"></div><div class="row"><button id="archiveExport" disabled>Export selected shift</button><button id="archiveEmail" disabled>Email selected shift</button></div><p id="archiveEmailStatus" role="status" aria-live="polite"></p></section></main><script>
+'use strict';const $=id=>document.getElementById(id), KEY='reefer-card-v4-data';const fresh=()=>({id:Date.now().toString(),start:new Date().toISOString(),records:[],refills:[],gallons:null});let state={current:fresh(),archives:[]}, editing=null, blocked=false, saving=false, cancelGPS=null, sharing=false, voiceSession=null, releasingVoice=null, voiceCooldown=null, pendingReadback=null, readingVoice=null;try{const raw=localStorage.getItem(KEY);if(raw){state=JSON.parse(raw);if(!Array.isArray(state.current.records)||!Array.isArray(state.archives))throw Error('Invalid storage');}else localStorage.setItem(KEY,JSON.stringify(state));}catch(e){blocked=true;$('notice').textContent='Storage unavailable or unreadable. Recording disabled to protect your data.';}
+function commit(next){if(blocked)return false;try{localStorage.setItem(KEY,JSON.stringify(next));state=next;render();return true}catch(e){$('notice').textContent='Could not save. Export your records before retrying.';return false}}
+const fmt=t=>new Date(t).toLocaleString();const totals=s=>({checked:new Set(s.records.map(r=>r.tr)).size,fueled:new Set(s.records.filter(r=>r.fuel).map(r=>r.tr)).size,cards:s.records.reduce((a,r)=>a+r.cards,0),visits:s.records.length,fuelEvents:s.records.filter(r=>r.fuel).length});const valid=t=>/^\d{1,12}$/.test(t);const normalize=t=>t.trim().replace(/^0+(?=\d)/,'');const matches=t=>state.current.records.filter(r=>r.tr===normalize(t));const refills=s=>s.refills||[];const duration=r=>r.end?Math.round((new Date(r.end)-new Date(r.start))/60000)+' min':'In progress';function summary(s){const n=totals(s);return `Shift started: ${fmt(s.start)}\nTrailers checked: ${n.checked}\nTrailers fueled: ${n.fueled}\nBypass card uses: ${n.cards}\nInspection visits: ${n.visits}\nFueling events: ${n.fuelEvents}\nGPS recorded: ${s.records.filter(hasGPS).length} of ${n.visits} visits\nDiesel dispensed: ${s.gallons??"Not recorded"}${s.gallons==null?"":" gallons"}\nFuel truck refills: ${refills(s).length}\n${refills(s).map((r,i)=>`Refill ${i+1}: ${fmt(r.start)} - ${r.end?fmt(r.end):"In progress"} (${duration(r)})`).join("\n")}`}
+// Locations are attached to individual inspection visits, never to the trailer as a whole.
+const hasGPS=r=>r.gps?.status==='captured'&&Number.isFinite(r.gps.lat)&&Number.isFinite(r.gps.lon)&&Number.isFinite(r.gps.accuracy);
+const gpsLabel=r=>hasGPS(r)?'GPS recorded':({denied:'Location permission denied',timeout:'GPS timed out',unavailable:'GPS unavailable',insecure:'GPS requires HTTPS',skipped:'Saved without GPS'}[r.gps?.status]||'GPS not recorded (older inspection)');
+function gpsDetails(r){
+ const box=document.createElement('div');box.className='gps-detail';
+ const status=document.createElement('span');status.className=hasGPS(r)?'green':'muted';status.textContent=hasGPS(r)?'📍 GPS recorded · accuracy ±'+Math.ceil(r.gps.accuracy)+' m':gpsLabel(r);
+ box.append(status);
+ if(hasGPS(r)){
+  const coords=document.createElement('small');coords.textContent=r.gps.lat.toFixed(6)+', '+r.gps.lon.toFixed(6);
+  const link=document.createElement('a');link.href='https://maps.apple.com/?ll='+encodeURIComponent(r.gps.lat+','+r.gps.lon)+'&q='+encodeURIComponent('Trailer '+r.tr);link.target='_blank';link.rel='noopener noreferrer';link.textContent='View on map ↗';
+  box.append(coords,link);
+ }
+ return box;
+}
+function captureGPS(){
+ return new Promise(resolve=>{
+  let settled=false,timer;
+  const finish=gps=>{if(settled)return;settled=true;clearTimeout(timer);cancelGPS=null;resolve(gps)};
+  cancelGPS=()=>finish({status:'skipped'});
+  if(!window.isSecureContext){finish({status:'insecure'});return;}
+  if(!navigator.geolocation){finish({status:'unavailable'});return;}
+  timer=setTimeout(()=>finish({status:'timeout'}),12000);
+  try{
+   navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:lat,longitude:lon,accuracy}=pos.coords;
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||Math.abs(lat)>90||Math.abs(lon)>180||accuracy<0){finish({status:'unavailable'});return;}
+    finish({status:'captured',lat,lon,accuracy,capturedAt:new Date(Number.isFinite(pos.timestamp)?pos.timestamp:Date.now()).toISOString()});
+   },err=>finish({status:err.code===1?'denied':err.code===3?'timeout':'unavailable'}),{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+  }catch(e){finish({status:'unavailable'});}
+ });
+}
+$('skipGPS').onclick=()=>cancelGPS?.();
+function lockEntry(){
+ $('save').disabled=blocked||saving;$('newShift').disabled=blocked||saving||sharing;
+ for(const id of ['trailer','fuel','cardUsed','cancel'])$(id).disabled=saving||blocked;
+ $('skipGPS').hidden=!saving||editing!==null;
+ search();
+}
+const completeTrailer=t=>/^\d{4}$/.test(t.trim());
+// Parse digits, individually spoken digit words, and number pairs.
+function spokenTrailer(text){
+ const single={zero:0,oh:0,o:0,one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9};
+ const teen={ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+ const tens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ let tokens=String(text).toLowerCase().replace(/[.,!?;:–—-]/g,' ').trim().split(/\s+/);
+ if(tokens[0]==='trailer')tokens.shift();
+ if(tokens[0]==='number')tokens.shift();
+ if(!tokens.length||!tokens[0])return null;
+ let digits='';
+ for(let i=0;i<tokens.length;i++){
+  const t=tokens[i];
+  if(/^\d+$/.test(t))digits+=t;
+  else if(own(tens,t)){
+   let n=tens[t];
+   if(i+1<tokens.length&&own(single,tokens[i+1])&&single[tokens[i+1]]>0)n+=single[tokens[++i]];
+   digits+=String(n);
+  }else if(own(teen,t))digits+=String(teen[t]);
+  else if(own(single,t))digits+=String(single[t]);
+  else return null;
+  if(digits.length>4)return null;
+ }
+ return completeTrailer(digits)?digits:null;
+}
+// Gather alternatives across all result segments, retaining browser order.
+function voiceAlternatives(results){
+ let paths=[''],final=true;
+ for(let i=0;i<results.length;i++){
+  const r=results[i];if(!r||!r.length)continue;
+  if(r.isFinal!==true)final=false;
+  const next=[];
+  for(const prefix of paths)for(let j=0;j<Math.min(r.length,5);j++){
+   const transcript=String(r[j]?.transcript||'').trim();
+   if(transcript&&next.length<30)next.push((prefix+' '+transcript).trim());
+  }
+  if(next.length)paths=next;
+ }
+ const candidates=[...new Set(paths.map(spokenTrailer).filter(Boolean))];
+ return {heard:paths[0]||'',candidates,final:results.length>0&&final};
+}
+
+function search(){
+ const t=$('search').value.trim(),ready=completeTrailer(t),rs=ready?matches(t):[];
+ const selected=ready&&normalize($('trailer').value)===normalize(t)&&editing===null;
+ $('useSearch').hidden=!ready||!rs.length;
+ $('useSearch').disabled=!ready||!rs.length||blocked||saving||sharing;
+ $('searchResult').textContent=!t?'Enter a four-digit trailer number.':!ready?'Enter all four digits.':!rs.length?(selected?'NEW TRAILER · SELECTED FOR INSPECTION':'NOT CHECKED THIS SHIFT'):`ALREADY CHECKED · ${rs.length} visit(s)\n`+rs.map(r=>`${fmt(r.time)} · Fuel: ${r.fuel?'YES':'NO'} · Card used: ${r.cards?'YES':'NO'}`).join('\n');
+ $('searchResult').className=rs.length||selected?'green':'yellow';
+ $('searchLocation').replaceChildren();if(rs.length)$('searchLocation').append(gpsDetails(rs[rs.length-1]));
+ renderVoice();
+}
+function selectSearchedTrailer(t){
+ if(!completeTrailer(t)||saving||sharing||blocked)return false;
+ const current=$('trailer').value.trim();
+ const same=editing===null&&current&&normalize(current)===normalize(t);
+ if(!same){
+  if((editing!==null||current||$('fuel').checked||$('cardUsed').checked)&&!confirm('Discard the unsaved inspection and select trailer '+t+' instead?')){
+   $('search').value='';search();return false;
+  }
+  reset();$('trailer').value=t;duplicate();
+ }
+ search();
+ $('search').blur();
+ $('fuel').focus({preventScroll:true});
+ $('entry').scrollIntoView({behavior:'smooth',block:'start'});
+ return true;
+}
+function processSearch(){
+ if(saving||sharing||blocked){search();return;}
+ const el=$('search'),raw=el.value.trim();
+ // Keyboard dictation may insert spoken words instead of digits.
+ const number=completeTrailer(raw)?raw:spokenTrailer(raw);
+ if(number)el.value=number;
+ search();
+ if(number&&!matches(number).length)selectSearchedTrailer(number);
+}
+// Recognition shutdown and speech playback share the iPhone audio system.
+// Never start another recognition while the previous session is ending.
+function voiceBusy(){return !!(releasingVoice||voiceCooldown!==null||readingVoice)}
+function renderVoice(){
+ const b=$('voiceSearch');
+ b.textContent=voiceSession?'■ Stop':readingVoice?'Speaking…':voiceBusy()?'Finishing…':'🎙 Voice';
+ b.className=voiceSession?'listening':'';
+ b.setAttribute('aria-pressed',String(!!voiceSession));
+ b.disabled=blocked||saving||sharing||(!voiceSession&&voiceBusy());
+ $('keyboardDictation').disabled=blocked||saving||sharing||voiceBusy();
+}
+function clearVoiceCandidates(){$('voiceCandidates').replaceChildren()}
+function audioCooldown(){
+ if(voiceCooldown!==null)clearTimeout(voiceCooldown);
+ voiceCooldown=setTimeout(()=>{voiceCooldown=null;flushReadback();renderVoice()},900);
+ renderVoice();
+}
+function releaseVoice(session,confirmed){
+ if(releasingVoice?.session!==session)return;
+ clearTimeout(releasingVoice.timer);releasingVoice=null;
+ if(!confirmed){
+  $('voiceStatus').textContent='Microphone release was not confirmed. Try Voice again when ready, or use keyboard dictation.';
+  pendingReadback=null;
+ }
+ audioCooldown();
+}
+function cancelReadback(){
+ pendingReadback=null;
+ if(!readingVoice)return;
+ const reading=readingVoice;readingVoice=null;clearTimeout(reading.timer);
+ try{window.speechSynthesis?.cancel()}catch(e){}
+ audioCooldown();
+}
+function beginVoiceRelease(session,allowNaturalEnd){
+ // On iPhone, forcing stop() immediately after a final result may interfere
+ // with the next recognition. Allow the single-utterance engine to end itself.
+ const release={session,timer:null};releasingVoice=release;
+ const forceStop=()=>{
+  if(releasingVoice!==release)return;
+  release.timer=setTimeout(()=>{
+   if(releasingVoice!==release)return;
+   release.timer=setTimeout(()=>releaseVoice(session,false),2500);
+   try{session.recognition.abort()}catch(e){}
+  },2500);
+  try{if(typeof session.recognition.stop==='function')session.recognition.stop();else session.recognition.abort()}catch(e){try{session.recognition.abort()}catch(err){}}
+ };
+ if(allowNaturalEnd){
+  // Do not call stop or abort on successful results unless the end event stalls.
+  release.timer=setTimeout(forceStop,6000);
+ }else{
+  release.timer=setTimeout(()=>releaseVoice(session,false),2500);
+  try{session.recognition.abort()}catch(e){}
+ }
+}
+function stopVoice(message,graceful=false){
+ cancelReadback();
+ const session=voiceSession;voiceSession=null;
+ if(session){
+  clearTimeout(session.timer);
+  if(session.ended){audioCooldown()}
+  else beginVoiceRelease(session,graceful);
+ }
+ clearVoiceCandidates();
+ if(message!==undefined)$('voiceStatus').textContent=message;
+ renderVoice();
+}
+function resetVoiceHint(){stopVoice('Type four digits, or tap Voice and say digits or number pairs.');$('voiceTranscript').textContent='';$('search').inputMode='numeric';}
+function keyboardVoiceHint(message){
+ stopVoice();
+ $('search').inputMode='text';
+ $('voiceStatus').textContent=message+' Tap the microphone on your iPhone keyboard if dictation is available, or type four digits.';
+ $('search').focus();
+}
+$('keyboardDictation').onclick=()=>{if(!saving&&!sharing&&!blocked&&!voiceBusy())keyboardVoiceHint('Keyboard dictation:')};
+function flushReadback(){
+ if(voiceSession||voiceBusy()||!pendingReadback)return;
+ const number=pendingReadback;pendingReadback=null;
+ if(!$('voiceReadback').checked||$('search').value!==number||saving||sharing||blocked||!window.speechSynthesis||typeof window.SpeechSynthesisUtterance!=='function')return;
+ const reading={timer:null};readingVoice=reading;
+ const done=()=>{if(readingVoice!==reading)return;clearTimeout(reading.timer);readingVoice=null;audioCooldown()};
+ try{
+  const utterance=new window.SpeechSynthesisUtterance('Trailer '+number.split('').join(' '));
+  utterance.lang='en-US';utterance.rate=0.85;
+  utterance.onend=done;utterance.onerror=done;
+  reading.timer=setTimeout(()=>{if(readingVoice===reading){try{window.speechSynthesis.cancel()}catch(e){}done()}},6000);
+  renderVoice();window.speechSynthesis.speak(utterance);
+ }catch(e){done()}
+}
+function readNumber(number){
+ if(!$('voiceReadback').checked)return;
+ pendingReadback=number;flushReadback();
+}
+$('voiceReadback').onchange=()=>{if(!$('voiceReadback').checked)cancelReadback();renderVoice()};
+function acceptVoice(number){
+ if(!completeTrailer(number)||saving||sharing||blocked)return;
+ stopVoice('Heard trailer '+number+'. Verify it before saving.',true);
+ $('search').value=number;
+ processSearch();
+ if($('search').value===number)readNumber(number);
+}
+function showVoiceCandidates(numbers,message){
+ stopVoice(message,true);
+ const panel=$('voiceCandidates'),title=document.createElement('strong'),row=document.createElement('div');
+ title.textContent='Confirm the trailer number';row.className='row';
+ for(const n of numbers.slice(0,5)){
+  const b=document.createElement('button');b.type='button';b.textContent=n;
+  b.onclick=()=>acceptVoice(n);row.append(b);
+ }
+ panel.append(title,row);
+}
+function finishRecognition(session,reason,allowNaturalEnd=false){
+ if(voiceSession!==session)return;
+ const last=session.last;
+ if(last?.candidates.length===1&&last.final){acceptVoice(last.candidates[0]);return;}
+ if(last?.candidates.length){showVoiceCandidates(last.candidates,'Please confirm the number before continuing.');return;}
+ stopVoice(reason+' Try again, use Keyboard dictation, or type the number.',allowNaturalEnd);
+}
+$('voiceSearch').onclick=()=>{
+ if(saving||sharing||blocked)return;
+ if(voiceSession){stopVoice('Voice search stopped.');return;}
+ if(voiceBusy())return;
+ clearVoiceCandidates();$('voiceTranscript').textContent='';
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition||!window.isSecureContext){keyboardVoiceHint('Direct voice recognition is unavailable in this browser.');return;}
+ let recognition;
+ try{recognition=new Recognition()}catch(e){keyboardVoiceHint('Could not start voice recognition.');return;}
+ const session={recognition,timer:null,last:null,audio:false,ended:false};voiceSession=session;
+ recognition.lang='en-US';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
+ $('voiceStatus').textContent='Starting microphone…';
+ renderVoice();
+ recognition.onstart=()=>{if(voiceSession===session)$('voiceStatus').textContent='Recognition started. Say four digits or two number pairs.'};
+ recognition.onaudiostart=()=>{if(voiceSession===session){session.audio=true;$('voiceStatus').textContent='Microphone active. Speak now…'}};
+ recognition.onspeechstart=()=>{if(voiceSession===session)$('voiceStatus').textContent='Voice detected…'};
+ recognition.onspeechend=()=>{if(voiceSession===session)$('voiceStatus').textContent='Processing voice…'};
+ recognition.onresult=e=>{
+  if(voiceSession!==session)return;
+  const parsed=voiceAlternatives(e.results);session.last=parsed;
+  $('voiceTranscript').textContent=parsed.heard?'Recognized: '+parsed.heard:'';
+  if(parsed.final&&parsed.candidates.length===1){
+   acceptVoice(parsed.candidates[0]);return;
+  }
+  if(parsed.final&&parsed.candidates.length>1){
+   showVoiceCandidates(parsed.candidates,'More than one trailer number was recognized. Choose the correct one.');return;
+  }
+  $('voiceStatus').textContent=parsed.candidates.length?'Waiting for final number…':'Listening for four digits…';
+ };
+ recognition.onerror=e=>{
+  if(voiceSession!==session)return;
+  const reason=({'not-allowed':'Microphone or speech permission denied.','service-not-allowed':'Speech recognition permission denied.','audio-capture':'Microphone unavailable.','network':'Speech recognition network error.','no-speech':'No speech detected.','aborted':'Recognition interrupted.','language-not-supported':'Speech language not supported.'})[e.error]||'Speech recognition error.';
+  finishRecognition(session,reason,true);
+ };
+ recognition.onend=()=>{
+  session.ended=true;
+  if(releasingVoice?.session===session){releaseVoice(session,true);return;}
+  if(voiceSession===session)finishRecognition(session,session.audio?'No complete four-digit number received.':'Recognition stopped before audio was detected.');
+ };
+ // Browser silence detection may end the session earlier; 25 seconds is a maximum, not a guarantee.
+ session.timer=setTimeout(()=>finishRecognition(session,'Voice search timed out.'),25000);
+ try{recognition.start()}catch(e){session.ended=true;stopVoice();keyboardVoiceHint('Could not start voice recognition.')}
+};
+
+function duplicate(){const rs=matches($('trailer').value).filter(r=>r.id!==editing);$('duplicate').textContent=rs.length?`Already checked ${rs.length} time(s). Last: ${fmt(rs[rs.length-1].time)}`:''}
+function reset(){editing=null;$('gpsStatus').textContent='GPS is captured when you save a new inspection.';$('entry').reset();syncChecks();$('formTitle').textContent='Record inspection';$('save').textContent='SAVE TRAILER';$('cancel').hidden=true;duplicate()}
+function render(){const n=totals(state.current);$('checked').textContent=n.checked;$('fueled').textContent=n.fueled;$('cards').textContent=n.cards;$('shift').textContent='Shift started: '+fmt(state.current.start);$('history').replaceChildren();if(!n.visits)$('history').textContent='No inspections recorded.';for(const r of [...state.current.records].reverse()){const a=document.createElement('article'),title=document.createElement('strong'),p=document.createElement('p'),row=document.createElement('div');title.textContent='Trailer '+r.tr;p.textContent=`${fmt(r.time)} · Fuel: ${r.fuel?'YES':'NO'} · Card used: ${r.cards?'YES':'NO'}`;row.className='row';for(const [label,fn] of [['Edit',()=>{if(saving)return;stopVoice();editing=r.id;$('gpsStatus').textContent=hasGPS(r)?'Original GPS location will be preserved.':'No GPS was recorded for this visit. Editing will not change its location.';$('trailer').value=r.tr;$('fuel').checked=r.fuel;$('cardUsed').checked=r.cards>0;syncChecks();$('formTitle').textContent='Edit inspection';$('save').textContent='SAVE CHANGES';$('cancel').hidden=false;duplicate();$('entry').scrollIntoView({behavior:'smooth'})}],['Delete',()=>{if(saving)return;if(confirm('Delete this inspection?')){if(commit({...state,current:{...state.current,records:state.current.records.filter(x=>x.id!==r.id)}})&&editing===r.id)reset()}}]]){const b=document.createElement('button');b.textContent=label;b.disabled=blocked||saving;b.onclick=fn;row.append(b)}a.append(title,p,gpsDetails(r),row);$('history').append(a)}const selected=$('archive').value;$('archive').replaceChildren(new Option('Select a previous shift',''));for(const s of [...state.archives].reverse())$('archive').add(new Option(fmt(s.start),s.id));$('archive').value=selected;archiveView();search();duplicate();lockEntry();renderFuel();renderReportControls()}
+function syncChecks(){if($('cardUsed').checked)$('fuel').checked=true;$('autoFuel').hidden=!$('cardUsed').checked;} $('cardUsed').onchange=syncChecks;$('fuel').onchange=()=>{if(!$('fuel').checked)$('cardUsed').checked=false;syncChecks()};$('search').oninput=e=>{if(e?.isComposing)return;if(voiceSession)stopVoice('Manual entry selected.');else{cancelReadback();clearVoiceCandidates()}processSearch()};$('search').oncompositionend=()=>processSearch();$('search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();processSearch()}};$('trailer').oninput=duplicate;$('clearSearch').onclick=()=>{resetVoiceHint();$('search').value='';search();$('search').focus()};$('useSearch').onclick=()=>{if(saving||sharing||blocked)return;stopVoice();const t=$('search').value.trim();if(completeTrailer(t)&&matches(t).length)selectSearchedTrailer(t)};$('cancel').onclick=()=>{if(!saving)reset()};
+$('entry').onsubmit=async e=>{
+ e.preventDefault();if(saving||blocked)return;stopVoice();
+ const tr=normalize($('trailer').value),cards=$('cardUsed').checked?1:0;
+ if(!valid(tr))return;
+ const old=state.current.records.find(r=>r.id===editing);
+ if(matches(tr).some(r=>r.id!==editing)&&(!old||old.tr!==tr)&&!confirm('Trailer already checked. Record another inspection? Unique trailer count will not increase.'))return;
+ const shiftId=state.current.id;
+ const r={...old,id:old?.id||(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()),tr,fuel:$('fuel').checked||cards>0,cards,time:old?.time||new Date().toISOString()};
+ saving=true;render();
+ try{
+  if(!old){
+   $('gpsStatus').textContent='Acquiring GPS… Allow location access if prompted. You can save without GPS.';
+   $('save').textContent='ACQUIRING GPS…';
+   r.gps=await captureGPS();
+  }
+  if(state.current.id!==shiftId){$('status').textContent='Shift changed before save. Please retry.';return;}
+  const records=old?state.current.records.map(x=>x.id===old.id?r:x):[...state.current.records,r];
+  if(commit({...state,current:{...state.current,records}})){
+   reset();$('status').textContent='Saved trailer '+tr+' · '+(hasGPS(r)?'GPS accuracy ±'+Math.ceil(r.gps.accuracy)+' m':gpsLabel(r));
+   $('search').value='';resetVoiceHint();search();$('search').focus();$('search').scrollIntoView({block:'center'});
+  }else{$('gpsStatus').textContent='Save failed. Your entry is still here; please retry.';}
+ }finally{
+  saving=false;$('save').textContent=editing?'SAVE CHANGES':'SAVE TRAILER';render();
+ }
+};
+$('newShift').onclick=()=>{
+ if(saving||sharing||blocked)return;resetVoiceHint();
+ if(refills(state.current).some(r=>!r.end)){alert('End the active refill before starting a new shift.');return;}
+ $('endShiftPanel').hidden=false;$('endEmailStatus').textContent='';renderReportControls();$('endShiftPanel').scrollIntoView({block:'start',behavior:'smooth'});
+};
+$('keepShift').onclick=()=>{if(sharing)return;$('endShiftPanel').hidden=true;$('newShift').focus()};
+$('finishShift').onclick=()=>{if(saving||sharing||blocked)return;resetVoiceHint();if(refills(state.current).some(r=>!r.end)){alert('End the active refill before starting a new shift.');return;}if(state.current.gallons==null&&!confirm('Total gallons have not been recorded. Continue without gallons?'))return;if(!confirm('End current shift and start a new one? Current records will be archived.'))return;const archived={...state.current,end:new Date().toISOString()};if(commit({current:fresh(),archives:[...state.archives,archived]})){reset();$('search').value='';$('status').textContent='New shift started.';$('fuelStatus').textContent='';$('gallons').value='';$('endShiftPanel').hidden=true;$('endEmailStatus').textContent='';$('emailStatus').textContent='';search()}};
+function renderFuel(){const rs=refills(state.current),active=rs.some(r=>!r.end);$('refStart').disabled=blocked||active;$('refEnd').disabled=blocked||!active;$('saveGallons').disabled=blocked;$('gallons').disabled=blocked;$('refLog').replaceChildren();if(!rs.length)$('refLog').textContent='No refills recorded.';rs.forEach((r,i)=>{const a=document.createElement('article');a.textContent=`Refill ${i+1} · Start: ${fmt(r.start)} · End: ${r.end?fmt(r.end):'In progress'} · ${duration(r)}`;$('refLog').append(a)});if(document.activeElement!==$('gallons'))$('gallons').value=state.current.gallons??'';}
+$('refStart').onclick=()=>{if(refills(state.current).some(r=>!r.end))return;if(commit({...state,current:{...state.current,refills:[...refills(state.current),{start:new Date().toISOString(),end:null}]}}))$('fuelStatus').textContent='Refill started.';};
+$('refEnd').onclick=()=>{if(!refills(state.current).some(r=>!r.end))return;if(commit({...state,current:{...state.current,refills:refills(state.current).map(r=>r.end?r:{...r,end:new Date().toISOString()})}}))$('fuelStatus').textContent='Refill completed.';};
+$('saveGallons').onclick=()=>{const el=$('gallons'),v=el.valueAsNumber;if(!el.value||!el.checkValidity()||!Number.isFinite(v)||v<0){$('fuelStatus').textContent='Enter a valid nonnegative gallon total.';return;}if(commit({...state,current:{...state.current,gallons:v}}))$('fuelStatus').textContent='Saved '+v+' gallons.';};
+function csv(s){const seen=new Set(),fueled=new Set();return ['Shift start,Inspection time,Trailer,Fuel added,Card used,First inspection,First fueling,Record type,Refill start,Refill end,Refill duration minutes,Total gallons dispensed,GPS latitude,GPS longitude,GPS accuracy meters,GPS captured at,GPS status',...s.records.map(r=>{const first=!seen.has(r.tr),ff=r.fuel&&!fueled.has(r.tr);seen.add(r.tr);if(r.fuel)fueled.add(r.tr);return [s.start,r.time,r.tr,r.fuel?'Yes':'No',r.cards?'Yes':'No',first?'Yes':'No',ff?'Yes':'No','Inspection','','','','',hasGPS(r)?r.gps.lat:'',hasGPS(r)?r.gps.lon:'',hasGPS(r)?r.gps.accuracy:'',hasGPS(r)?r.gps.capturedAt:'',r.gps?.status||'not_recorded'].join(',')}),...refills(s).map(r=>[s.start,'','','','','','','Refill',r.start,r.end||'',r.end?Math.round((new Date(r.end)-new Date(r.start))/60000):'','','','','','',''].join(',')),[s.start,'','','','','','','Shift total','','','',s.gallons??'','','','','',''].join(',')].join('\r\n')}
+const csvFilename=s=>'Reefer_Shift_'+s.start.replace(/[:.]/g,'-')+'.csv';
+function download(s){const url=URL.createObjectURL(new Blob([csv(s)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=csvFilename(s);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}// Web Share can pass a real CSV attachment to Mail. It cannot set the email recipient
+// or confirm delivery; the user chooses the recipient and sends in the Mail app.
+function renderReportControls(){
+ $('endShiftSummary').textContent=summary(state.current);
+ $('endEmail').disabled=saving||sharing;
+ $('emailReport').disabled=saving||sharing;
+ $('finishShift').disabled=blocked||saving||sharing;
+ $('keepShift').disabled=sharing;
+ $('newShift').disabled=blocked||saving||sharing;
+ $('archiveEmail').disabled=saving||sharing||!state.archives.some(s=>s.id===$('archive').value);
+}
+async function shareReport(s,statusId){
+ if(!s||sharing||saving)return;
+ const status=$(statusId);
+ stopVoice();sharing=true;renderReportControls();search();
+ try{
+  const filename=csvFilename(s);
+  const payload={files:[new File([csv(s)],filename,{type:'text/csv'})],title:'Reefer Fuel Inspection shift report',text:summary(s)};
+  // Invoke directly from the button click so iOS retains user activation.
+  if(window.isSecureContext&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:payload.files})){
+   status.textContent='Choose Mail, select the recipient, and send the attached CSV.';
+   await navigator.share(payload);
+   status.textContent='Share sheet completed. Verify the email in Mail; delivery cannot be confirmed here.';
+  }else{
+   download(s);
+   status.textContent='File sharing is not supported here. CSV downloaded; attach it to an email manually.';
+  }
+ }catch(e){
+  if(e?.name==='AbortError'){
+   status.textContent='Sharing canceled. Your shift is still saved; you can try again.';
+  }else{
+   try{download(s);status.textContent='Could not open the share sheet. CSV downloaded; attach it in Mail manually.';}
+   catch(err){status.textContent='Unable to share or download. Your records are still saved; try Export CSV.';}
+  }
+ }finally{sharing=false;renderReportControls();search();}
+}
+$('endEmail').onclick=()=>shareReport(state.current,'endEmailStatus');
+$('emailReport').onclick=()=>shareReport(state.current,'emailStatus');
+$('archiveEmail').onclick=()=>shareReport(state.archives.find(s=>s.id===$('archive').value),'archiveEmailStatus');
+$('export').onclick=()=>download(state.current);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary(state.current));$('status').textContent='Shift summary copied.'}catch(e){prompt('Copy shift summary:',summary(state.current))}};function archiveView(){const s=state.archives.find(s=>s.id===$('archive').value);$('archiveSummary').textContent=s?summary(s):'';$('archiveSummary').style.whiteSpace='pre-line';$('archiveExport').disabled=!s;$('archiveEmail').disabled=!s||saving||sharing}$('archive').onchange=archiveView;$('archiveExport').onclick=()=>{const s=state.archives.find(s=>s.id===$('archive').value);if(s)download(s)};render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('notice').textContent+=' Offline setup unavailable; use HTTPS and reload.'});
+</script></body></html>
