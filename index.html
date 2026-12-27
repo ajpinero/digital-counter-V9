@@ -270,7 +270,7 @@ $('voiceSearch').onclick=()=>{
  $('voiceStatus').textContent='Starting microphone…';
  renderVoice();
  recognition.onstart=()=>{if(voiceSession===session)$('voiceStatus').textContent='Recognition started. Say four digits or two number pairs.'};
- recognition.onaudiostart=()=>{if(voiceSession===session){session.audio=true;if(!session.stopping){$('voiceStatus').textContent='Microphone active. Speak now…';armVoiceTimer(session,4000)}}};
+ recognition.onaudiostart=()=>{if(voiceSession===session){session.audio=true;if(!session.stopping){$('voiceStatus').textContent='Microphone active. Speak now…';armVoiceTimer(session,2000)}}};
  recognition.onspeechstart=()=>{if(voiceSession===session&&!session.stopping){$('voiceStatus').textContent='Voice detected…';armVoiceTimer(session,4000)}};
  recognition.onspeechend=()=>{if(voiceSession===session&&!session.stopping){$('voiceStatus').textContent='Processing voice…';armVoiceTimer(session,2500)}};
  recognition.onresult=e=>{
@@ -296,7 +296,7 @@ $('voiceSearch').onclick=()=>{
   if(voiceSession===session)finishRecognition(session,session.audio?'No complete four-digit number received.':'Recognition stopped before audio was detected.');
  };
  // The browser may finish naturally before these application deadlines.
- session.hardTimer=setTimeout(()=>requestShortStop(session),8000);
+ session.hardTimer=setTimeout(()=>requestShortStop(session),4000);
  armVoiceTimer(session,5000);
  try{recognition.start()}catch(e){session.ended=true;stopVoice();keyboardVoiceHint('Could not start voice recognition.')}
 };
